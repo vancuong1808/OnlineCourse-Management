@@ -1,0 +1,26 @@
+@using OnlineCourseManagement.Models.ViewModels;
+@model List<CourseViewModel>
+
+<h2>My Courses</h2>
+
+@if (!Model.Any())
+{
+    <p>You have no courses</p>
+}
+else
+{
+    <div class="row">
+    @foreach (var course in Model)
+    {
+        <div class="col-md-4 mb-3">
+            <div class="card">
+                <div class="card-body">
+                    <h5>@course.Title</h5>
+                    <p>@course.Description</p>
+                    <a class="btn btn-success">Join</a>
+                </div>
+            </div>
+        </div>
+    }
+    </div>
+}

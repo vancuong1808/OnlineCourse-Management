@@ -1,0 +1,93 @@
+@using OnlineCourseManagement.Models.ViewModels
+@model IEnumerable<UserViewModel>
+
+<h2>User Management</h2>
+<a asp-action="Index" class="btn btn-primary mb-3">Back</a>
+<a asp-action="Create" class="btn btn-success mb-3">Add User</a>
+<table class="table table-bordered table-hover">
+    <thead class="table-light">
+        <tr>
+            <th>Full Name</th>
+            <th>Username</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Date Of Birth</th>
+            <th>Role</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var user in Model)
+        {
+            <tr>
+                <td>@user.FullName</td>
+                <td>@user.Username</td>
+                <td>@user.Email</td>
+                <td>@user.PhoneNumber</td>
+                <td>@user.DateOfBirth.ToString("yyyy-MM-dd")</td>
+                <td>@user.Role</td>
+                <td>
+                <a asp-action="Edit" asp-route-id="@user.Id" class="btn btn-sm btn-warning">Edit</a>
+                @if (user.Role != OnlineCourseManagement.Enums.RoleEnum.Admin)
+                {
+                    <button class="btn btn-sm btn-danger"
+                            onclick="showUserDeleteModal(@user.Id, '@user.FullName')">
+                        Delete
+                    </button>
+                }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header bg-danger text-white">
+        <h5 class="modal-title">Confirm Delete</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        Are you sure you want to delete <strong id="deleteItemName"></strong>?
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-danger" id="confirmDeleteBtn">Yes, Delete</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+@section Scripts {
+    <script>
+        let selectedUserId = 0;
+
+        function showUserDeleteModal(id, name) {
+            selectedUserId = id;
+            document.getElementById('deleteItemName').textContent = name;
+
+            const modal = new bootstrap.Modal(document.getElementById('confirmDeleteModal'));
+            modal.show();
+        }
+
+        document.getElementById('confirmDeleteBtn').addEventListener('click', function () {
+            fetch(`/User/Delete/${selectedUserId}`, {
+                method: 'DELETE',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => {
+                if (response.ok) {
+                    location.reload();
+                } else {
+                    alert();
+                }
+            })
+            .catch(error => {
+                alert('An error occurred. Please try again.');
+            });
+        });
+    </script>
+}
